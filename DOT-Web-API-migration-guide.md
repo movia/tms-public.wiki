@@ -1,0 +1,305 @@
+# Draft: DOT Web API migration guide
+
+> This is only a draft and not the final version. Smaller changes to endpoint names, response body, and query params may occur.
+
+This document describes the changes needed to migrate from the existing DOT Web API to the new Movia Central System (MCS) Realtime and Plan API. MCS is used across Movia services and has better sorting of stop point among other improvements compared to the DOT Web API.
+
+## Contents
+
+- [Authentication](#authentication)
+- [Endpoints](#endpoints)
+  - [Situations (Deviations)](#situations-(deviations))
+  - [Lines](#lines)
+  - [Line Directions](#line-directions)
+  - [Stop Points](#stop-points)
+  - [Departure Board](#departure-board)
+
+## Authentication
+
+It is now required to use a API key to use MCS. Realtime and Plan API are two different API's, so you'll need two API keys. The API key needs to be requested from Movia and is set in the header `X-Api-Key`.
+## Endpoints
+
+### Situations (Deviations)
+
+#### Current (DOT Web API)
+
+| Endpoint | Optional Parameters | Description |
+| - | - | - |
+| `GET /DeviationMessage` | `dateTime` (dateTime) | Get deviation messages |
+| `GET /DeviationMessage/{lineRef}` | `dateTime` (dateTime) | Get deviation messages for a lineRef |
+
+```json
+[
+  {
+    "id": 6010000599732362,
+    "caseRef": 53338388,
+    "publishFrom": "2026-01-09T07:08:05",
+    "publishUpTo": "2026-03-02T16:00:00",
+    "importance": 5,
+    "influence": 3,
+    "reason": "STOPPOINTCLOSED",
+    "line": "5C",
+    "validFrom": "2025-04-15T06:00:00",
+    "validUpTo": "2026-03-02T16:00:00",
+    "message": {
+      "da": {
+        "languageCode": "da",
+        "header": "Linje 5C, 250S og 68 alle i retning mod Amager kører en anden rute ad Hambrosgade. ",
+        "summary": "Ved Otto Mønsteds Plads kører linje 5C og 68 en anden rute. \n\nÆndringen gælder fra 15. apr. kl 6:00  til 02. mar. kl 16:00 og skyldes vejarbejde.",
+        "details": "Linje 5C, 250S og 68 alle i retning mod Amager kører en anden rute ved Hambrosgade.\n\nDet betyder, at bussen ikke betjener stoppestedet Otto Mønsteds Plads.\n\nLinje 5C, 250S og 68 kører i stedet ad Mitchellsgade - Niels Brock Gade.\n\nDu kan benytte stoppestedet Polititorvet, hvis du skal videre med linje 5C eller 68. Linje 250S betjener ikke Polititorvet og standser ikke mellem Hovedbanegården og Ørestads Boulevard.\n\nÆndringen skyldes vejarbejde og gælder fra 15. apr. kl 6:00 til 02. mar. kl 16:00.",
+        "shortText": "Linje 5C, 33, 250S og 68 betjener ikke dette stop fra 15. apr. kl 6:00 til 02. mar. kl 16:00. Læs mere på dinoffentligetransport.dk"
+      }
+    }
+  }
+]
+```
+
+#### New (Realtime API)
+
+| Endpoint | Optional Parameters | Description |
+| - | - | - |
+| `GET /v1/lines/{id}/situations` | - | Get situations for a line |
+| `GET /v1/situations` | - | Get situations |
+
+```json
+// This response body is a draft
+[
+  {
+    "situationNumber": "",
+    "startTime": "2026-01-09T07:08:05"
+    "endTime": "2026-03-02T16:00:00",
+    "severity": "",
+    "priority": 0,
+    "alertCause": "",
+    "progress": "",
+    "source": "",
+    "reportType": "",
+    "scopeType": "",
+    "planned": false,
+    "controlActionRef": "", // nullable
+    "summary": [
+      {
+        "lang": "",
+        "text": ""
+      }
+    ],
+    "description": [
+      {
+        "lang": "",
+        "text": ""
+      }
+    ],
+    "advice": [
+      {
+        "lang": "",
+        "text": ""
+      }
+    ],
+    "infoLinks": [
+      {
+        "uri": "",
+        "label": ""
+      }
+    ]
+  }
+]
+```
+
+### Lines
+
+#### Current (DOT Web API)
+
+| Endpoint | Optional Parameters | Description |
+| - | - | - |
+| `GET /Line` | `operatingDayDate` (dateTime) | Get lines |
+
+```json
+[
+  {
+    "ref": "310",
+    "designation": "310R",
+    "name": "Frederikssund St. - Farum St."
+  }
+]
+```
+
+#### New (Plan API)
+
+| Endpoint | Optional Parameters | Description |
+| - | - | - |
+| `GET /v1/lines` | `size` (1-100), `page` (1>), `fromDate` (date), `toDate` (date), `transportMode` (bus, rail, water) | Get lines |
+
+```json
+{
+  "data": [
+    {
+      "id": 310,
+      "privateId": "DK:MOV:Line:310r",
+      "name": "Frederikssund St. - Farum St.",
+      "designation": "310R",
+      "productCategory": "R-Net", // nullable
+      "hexColor": "0065AA", // nullable
+      "transportMode": "bus" // null | "bus" | "rail" | "water"
+    }
+  ],
+  "metadata": {
+    "page": 1,
+    "size": 1,
+    "totalCount": 480,
+    "totalPages": 480
+  }
+}
+```
+
+### Line Directions
+
+#### Current (DOT Web API)
+
+| Endpoint | Optional Parameters | Description |
+| - | - | - |
+| `GET /TimeTable/{lineRef}` | - | Get line direction for a line |
+| `GET /TimeTable/{lineRef}/{date}` | - | Get line direction for a line for a date |
+
+```json
+[
+  {
+    "ref": "1",
+    "name": "Frederikssund St. - Farum St."
+  }
+]
+```
+
+#### New (Plan API)
+
+| Endpoint | Optional Parameters | Description |
+| - | - | - |
+| `GET /v1/lines/{lineId}/directions` | `fromDate` (date), `toDate` (date) | Get line direction for a line |
+
+```json
+[
+  {
+    "direction": "inbound", // inbound | outbound | clockwise | anticlockwise
+    "directionName": "Frederikssund St. - Farum St.", // nullable
+    "defaultDestination": "Farum St." // nullable
+  }
+]
+```
+
+### Stop Points
+
+#### Current (DOT Web API)
+
+| Endpoint | Optional Parameters | Description |
+| - | - | - |
+| `GET /TimeTable/{lineRef}/{lineDirectionRef}` | - | List possible Stop Points for the given Line and Direction (given by their Internal Line References) for today |
+| `GET /TimeTable/{lineRef}/{lineDirectionRef}/{opDayFrom}` | - | List possible Stop Points for the given Line and Direction (given by their Internal Line References) for specific day |
+| `GET /TimeTable/{lineRef}/{lineDirectionRef}/{opDayFrom}/{opDayTo}` | - | List possible Stop Points for the given Line and Direction (given by their Internal Line References) for specific span of days |
+| `GET /TimeTable/{lineRef}/{lineDirectionRef}/{fromStopPointId}` | - | List possible Stop Points for the given Line and Direction, From Stop Point (given by their Internal Line References and Ids) for today |
+| `GET /TimeTable/{lineRef}/{lineDirectionRef}/{fromStopPointId}/{opDayFrom}` | - | List possible Stop Points for the given Line and Direction, From Stop Point (given by their Internal Line References and Ids) for specific day |
+| `GET /TimeTable/{lineRef}/{lineDirectionRef}/{fromStopPointId}/{opDayFrom}/{opDayTo}` | - | List possible Stop Points for the given Line and Direction, From Stop Point (given by their Internal Line References and Ids) for specific span of days |
+
+```json
+[
+  {
+    "id": 9327,
+    "name": "Frederikssund St."
+  }
+]
+```
+
+#### New (Plan API)
+
+| Endpoint | Optional Parameters | Description |
+| - | - | - |
+| `GET /v1/lines/{id}/directions/{direction}/stop-points` | `fromDate` (date), `toDate` (date) | Get stop points for a line direction |
+
+> The DOT Web API currently combines name and roadName when they are different (e.g. "Frederikssund St." or "Falkenborgvej (Frederiksværkvej)"). This needs to be done manually now.
+
+```json
+[
+  {
+    "id": 9327,
+    "privateId": "DK:MOV:Quay:009327",
+    "name": "Frederikssund St.",
+    "aliases": [ "Frederikssund St" ],
+    "roadName": "Frederikssund St.", // coming soon
+    "municipalityId": 250,
+    "tariffZoneId": 7,
+    "isHub": true,
+    "isViaPoint": false,
+    "longitude": 55.83532971,
+    "latitude": 12.06611021
+  }
+]
+```
+
+### Departure Board
+
+#### Current (DOT Web API)
+
+| Endpoint | Optional Parameters | Description |
+| - | - | - |
+| `GET /TimeTable/{lineRef}/{lineDirectionRef}/{fromStopPointId}/{toStopPointId}/{date}` | - | Gets the Time Table for the Line/Direction/FromStopPoint/ToStopPoint combination for the given Calendar Date |
+| `GET /TimeTable/{lineRef}/{lineDirectionRef}/{fromStopPointId}/{toStopPointId}/{dateNewFormat}` | - | Gets the Time Table for the Line/Direction/FromStopPoint/ToStopPoint combination for the given Calendar Date |
+| `GET /TimeTable/{lineRef}/{lineDirectionRef}/{fromStopPointId}/{toStopPointId}/{opDayFrom}/{opDayTo}` | `returnNewFormat` (true/false) | Gets the Time Table for the Line/Direction/FromStopPoint/ToStopPoint combination for the given Calendar Date |
+
+```json
+{
+  "lineRef": "310",
+  "lineDirectionRef": "1",
+  "fromStopPointId": 9327,
+  "toStopPointId": 9350,
+  "date": "2026-02-03",
+  "dayType": 1,
+  "timeGroups": [
+    {
+      "label": "05",
+      "dayType": 1,
+      "departures": [
+        "44"
+      ]
+    },
+    {
+      "label": "06-17",
+      "dayType": 1,
+      "departures": [
+        "14",
+        "44"
+      ]
+    },
+    {
+      "label": "18-23",
+      "dayType": 1,
+      "departures": [
+        "14"
+      ]
+    }
+  ]
+}
+```
+
+#### New (Plan API)
+
+| Endpoint | Optional Parameters | Description |
+| - | - | - |
+| `GET /v1/lines/{id}/directions/{direction}/stop-points/{stopPointId}/calls` | `fromDateTime` (dateTime), `toDateTime` (dateTime), `toStopPointId` | Get calls for a stop point |
+
+```json
+[
+  {
+    "lineId": 310,
+    "direction": "inbound",
+    "scheduleJourneyId": "DK:MOV:ServiceJourney:310r-135228-11851145",
+    "arrivalTime": null,
+    "departureTime": "05:44:00",
+    "dayTypeId": "DK:MOV:DayType:141482-SJ-0111110",
+    "daysOfWeek": [
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday"
+    ]
+  }
+]
+```
