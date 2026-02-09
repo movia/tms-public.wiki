@@ -1,5 +1,3 @@
-# Draft: DOT Web API migration guide
-
 > This is only a draft and not the final version. Smaller changes to endpoint names, response body, and query params may occur.
 
 This document describes the changes needed to migrate from the existing DOT Web API to the new Movia Central System (MCS) Realtime and Plan API. MCS is used across Movia services and has better sorting of stop point among other improvements compared to the DOT Web API.
