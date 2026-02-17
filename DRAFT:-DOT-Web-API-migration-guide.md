@@ -289,6 +289,8 @@ It is now required to use a API key to use MCS. Realtime and Plan API are two di
 | - | - | - |
 | `GET /v1/lines/{id}/directions/{direction}/stop-points/{stopPointId}/calls` | `validFrom` (datetime), `validTo` (datetime), `toStopPointId` | Get calls for a stop point |
 
+> See [this code snippet](https://github.com/movia/tms-public/wiki/Code-snippet:-Create-time-groups-in-Movia-Central-Plan-System) for how to create time groups with the new API.
+
 ```json
 [
   {
