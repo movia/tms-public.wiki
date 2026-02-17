@@ -56,8 +56,8 @@ It is now required to use a API key to use MCS. Realtime and Plan API are two di
 
 | Endpoint | Optional Parameters | Description |
 | - | - | - |
-| `GET /v1/lines/{id}/situations` | - | Get situations for a line |
-| `GET /v1/situations` | - | Get situations |
+| `GET /v1/lines/{id}/situations` | `validFrom` (datetime), `validTo` (datetime) | Get situations for a line |
+| `GET /v1/situations` | `validFrom` (datetime), `validTo` (datetime) | Get situations |
 
 ```json
 // This response body is a draft
@@ -125,19 +125,21 @@ It is now required to use a API key to use MCS. Realtime and Plan API are two di
 
 | Endpoint | Optional Parameters | Description |
 | - | - | - |
-| `GET /v1/lines` | `size` (1-100), `page` (1>), `fromDate` (date), `toDate` (date), `transportMode` (bus, rail, water) | Get lines |
+| `GET /v1/lines` | `size` (1-100), `page` (1>), `validFrom` (datetime), `validTo` (datetime), `transportMode` (bus, rail, water) | Get lines |
 
 ```json
 {
   "data": [
     {
       "id": 310,
-      "privateId": "DK:MOV:Line:310r",
+      "version": "251218151207_1"
       "name": "Frederikssund St. - Farum St.",
       "designation": "310R",
       "productCategory": "R-Net", // nullable
       "hexColor": "0065AA", // nullable
-      "transportMode": "bus" // null | "bus" | "rail" | "water"
+      "transportMode": "bus", // null | "bus" | "rail" | "water"
+      "validFrom": "2026-02-17T16:30:00+01:00",
+      "validTo": "2026-02-17T16:30:00+01:00"
     }
   ],
   "metadata": {
@@ -171,13 +173,13 @@ It is now required to use a API key to use MCS. Realtime and Plan API are two di
 
 | Endpoint | Optional Parameters | Description |
 | - | - | - |
-| `GET /v1/lines/{lineId}/directions` | `fromDate` (date), `toDate` (date) | Get line direction for a line |
+| `GET /v1/lines/{lineId}/directions` | `validFrom` (datetime), `validTo` (datetime) | Get line direction for a line |
 
 ```json
 [
   {
     "direction": "inbound", // inbound | outbound | clockwise | anticlockwise
-    "directionName": "Frederikssund St. - Farum St.", // nullable
+    "name": "Frederikssund St. - Farum St.", // nullable
     "defaultDestination": "Farum St." // nullable
   }
 ]
@@ -209,24 +211,29 @@ It is now required to use a API key to use MCS. Realtime and Plan API are two di
 
 | Endpoint | Optional Parameters | Description |
 | - | - | - |
-| `GET /v1/lines/{id}/directions/{direction}/stop-points` | `fromDate` (date), `toDate` (date) | Get stop points for a line direction |
+| `GET /v1/lines/{id}/directions/{direction}/stop-points` | `validFrom` (datetime), `validTo` (datetime) | Get stop points for a line direction |
 
-> The DOT Web API currently combines name and roadName when they are different (e.g. "Frederikssund St." or "Falkenborgvej (Frederiksværkvej)"). This needs to be done manually now.
+> The DOT website should use `displayName` as the stop name.
 
 ```json
 [
   {
     "id": 9327,
-    "privateId": "DK:MOV:Quay:009327",
+    "version": "1-3-20241024092916",
     "name": "Frederikssund St.",
+    "displayName": "Frederikssund St.", // Same as in Rejseplanen
     "aliases": [ "Frederikssund St" ],
     "roadName": "Frederikssund St.", // coming soon
     "municipalityId": 250,
     "tariffZoneId": 7,
+    "tariffZoneVersion": null, // current
     "isHub": true,
     "isViaPoint": false,
+    "isHailAndRide": false,
     "longitude": 55.83532971,
-    "latitude": 12.06611021
+    "latitude": 12.06611021,
+    "validFrom": "2026-02-17T16:30:00+01:00",
+    "validTo": "2026-02-17T16:30:00+01:00"
   }
 ]
 ```
@@ -280,16 +287,17 @@ It is now required to use a API key to use MCS. Realtime and Plan API are two di
 
 | Endpoint | Optional Parameters | Description |
 | - | - | - |
-| `GET /v1/lines/{id}/directions/{direction}/stop-points/{stopPointId}/calls` | `fromDateTime` (dateTime), `toDateTime` (dateTime), `toStopPointId` | Get calls for a stop point |
+| `GET /v1/lines/{id}/directions/{direction}/stop-points/{stopPointId}/calls` | `validFrom` (datetime), `validTo` (datetime), `toStopPointId` | Get calls for a stop point |
 
 ```json
 [
   {
     "lineId": 310,
     "direction": "inbound",
-    "scheduleJourneyId": "DK:MOV:ServiceJourney:310r-135228-11851145",
-    "arrivalTime": null,
-    "departureTime": "05:44:00",
+    "serviceJourneyId": "DK:MOV:ServiceJourney:310r-135228-11851145",
+    "journeyPatternId": "DK:MOV:JourneyPattern:0310-25",
+    "arrivalTime": null, // might be null, unless it's the last stop. If null, departureTime is set
+    "departureTime": "05:44:00", // might be null, unless it's the first stop. If null, arrivalTimeis set
     "dayTypeId": "DK:MOV:DayType:141482-SJ-0111110",
     "daysOfWeek": [
       "monday",
