@@ -57,50 +57,66 @@ It is now required to use a API key to use MCS. Realtime and Plan API are two di
 | Endpoint | Optional Parameters | Description |
 | - | - | - |
 | `GET /v1/lines/{id}/situations` | `validFrom` (datetime), `validTo` (datetime) | Get situations for a line |
-| `GET /v1/situations` | `validFrom` (datetime), `validTo` (datetime) | Get situations |
+| `GET /v1/situations` | `validFrom` (datetime), `validTo` (datetime), `page`, `size` | Get situations |
 
 ```json
-// This response body is a draft
-[
-  {
-    "situationNumber": "",
-    "startTime": "2026-01-09T07:08:05"
-    "endTime": "2026-03-02T16:00:00",
-    "severity": "",
-    "priority": 0,
-    "alertCause": "",
-    "progress": "",
-    "source": "",
-    "reportType": "",
-    "scopeType": "",
-    "planned": false,
-    "controlActionRef": "", // nullable
-    "summary": [
-      {
-        "lang": "",
-        "text": ""
-      }
-    ],
-    "description": [
-      {
-        "lang": "",
-        "text": ""
-      }
-    ],
-    "advice": [
-      {
-        "lang": "",
-        "text": ""
-      }
-    ],
-    "infoLinks": [
-      {
-        "uri": "",
-        "label": ""
-      }
-    ]
+{
+  "data": [
+    {
+      "infoLinks": [
+        {
+          "uri": "https://moviatrafik.dk/",
+          "label": "Movia"
+        }
+      ],
+      "situationNumber": "DK:MOV:SituationNumber:2116-stopPoint",
+      "startTime": "2025-05-02T14:09:00+02:00",
+      "endTime": "2026-05-02T14:09:00+02:00",
+      "creationDateTime": "2025-05-02T14:11:13+02:00",
+      "severity": "normal",
+      "priority": 5,
+      "alertCause": "unknown",
+      "source": "directReport",
+      "reportType": "general",
+      "scopeType": "stopPoint",
+      "planned": false
+    },
+    {
+      "situationNumber": "DK:MOV:SituationNumber:2597-stopPoint",
+      "startTime": "2026-05-01T00:00:00+02:00",
+      "endTime": "2026-05-22T03:59:00+02:00",
+      "creationDateTime": "2026-04-24T09:55:55+02:00",
+      "severity": "noImpact",
+      "priority": 5,
+      "alertCause": "unknown",
+      "progress": "closed",
+      "source": "directReport",
+      "reportType": "incident",
+      "scopeType": "stopPoint",
+      "planned": false,
+      "controlActionRef": "DK:MOV:ControlActionRef:1863"
+    },
+    {
+      "situationNumber": "DK:MOV:SituationNumber:2598-stopPoint",
+      "startTime": "2026-05-01T00:00:00+02:00",
+      "endTime": "2026-05-20T00:59:00+02:00",
+      "creationDateTime": "2026-04-24T14:56:29+02:00",
+      "severity": "noImpact",
+      "priority": 5,
+      "alertCause": "unknown",
+      "source": "directReport",
+      "reportType": "incident",
+      "scopeType": "stopPoint",
+      "planned": false
+    }
+  ],
+  "metadata": {
+    "page": 1,
+    "size": 20,
+    "totalCount": 3,
+    "totalPages": 1
   }
-]
+}
 ```
 
 ### Lines
