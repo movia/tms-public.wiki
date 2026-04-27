@@ -151,7 +151,7 @@ It is now required to use a API key to use MCS. Realtime and Plan API are two di
       "version": "251218151207_1"
       "name": "Frederikssund St. - Farum St.",
       "designation": "310R",
-      "productCategory": "R-Net", // nullable
+      "productCategory": "RNET", // nullable
       "hexColor": "0065AA", // nullable
       "transportMode": "bus", // null | "bus" | "rail" | "water"
       "validFrom": "2026-02-17T16:30:00+01:00",
@@ -234,22 +234,26 @@ It is now required to use a API key to use MCS. Realtime and Plan API are two di
 ```json
 [
   {
-    "id": 9327,
-    "version": "1-3-20241024092916",
-    "name": "Frederikssund St.",
-    "displayName": "Frederikssund St.", // Same as in Rejseplanen
-    "aliases": [ "Frederikssund St" ],
-    "roadName": "Frederikssund St.", // coming soon
-    "municipalityId": 250,
-    "tariffZoneId": 7,
-    "tariffZoneVersion": null, // current
-    "isHub": true,
-    "isViaPoint": false,
+    "aliases": [],
+    "id": 8522,
+    "version": "2-4-20160607130056",
+    "tariffZoneId": 7,
+    "tariffZoneVersion": "5-20181128110406",
+    "municipalityId": 250,
+    "type": "onstreetBus",
+    "transportMode": "bus",
+    "name": "Trekløverskolen, Falkenborg",
+    "displayName": "Trekløverskolen, Falkenborg (Frederiksborggade)",
+    "roadName": "Frederiksborggade",
+    "isViaPoint": false,
     "isHailAndRide": false,
-    "longitude": 55.83532971,
-    "latitude": 12.06611021,
-    "validFrom": "2026-02-17T16:30:00+01:00",
-    "validTo": "2026-02-17T16:30:00+01:00"
+    "isHub": false,
+    "coordinate": {
+      "longitude": 12.06580406,
+      "latitude": 55.83969666
+    },
+    "validFrom": "2026-04-09T00:00:00+02:00",
+    "validTo": "2026-12-14T23:59:59+01:00"
   }
 ]
 ```
@@ -306,6 +310,8 @@ It is now required to use a API key to use MCS. Realtime and Plan API are two di
 | `GET /v1/lines/{id}/directions/{direction}/stop-points/{stopPointId}/calls` | `validFrom` (datetime), `validTo` (datetime), `toStopPointId` | Get calls for a stop point |
 
 > See [this code snippet](https://github.com/movia/tms-public/wiki/Code-snippet:-Create-time-groups-in-Movia-Central-Plan-System) for how to create time groups with the new API.
+
+> Endpoint not created yet.
 
 ```json
 [
