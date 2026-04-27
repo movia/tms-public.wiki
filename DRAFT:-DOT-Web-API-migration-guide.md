@@ -57,7 +57,7 @@ It is now required to use a API key to use MCS. Realtime and Plan API are two di
 | Endpoint | Optional Parameters | Description |
 | - | - | - |
 | `GET /v1/lines/{id}/situations` | `validFrom` (datetime), `validTo` (datetime) | Get situations for a line |
-| `GET /v1/situations` | `validFrom` (datetime), `validTo` (datetime), `page`, `size` | Get situations |
+| `GET /v1/situations` | `validFrom` (datetime), `validTo` (datetime), `size` (1-100), `page` (1>) | Get situations |
 
 ```json
 {
