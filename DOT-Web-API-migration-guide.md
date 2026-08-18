@@ -1,5 +1,3 @@
-> This is only a draft and not the final version. Smaller changes to endpoint names, response body, and query params may occur.
-
 This document describes the changes needed to migrate from the existing DOT Web API to the new Movia Central System (MCS) Realtime and Plan API. MCS is used across Movia services and has better sorting of stop point among other improvements compared to the DOT Web API.
 
 ## Contents
@@ -153,6 +151,7 @@ It is now required to use a API key to use MCS. Realtime and Plan API are two di
       "designation": "310R",
       "productCategory": "RNET", // nullable
       "hexColor": "0065AA", // nullable
+      "hexTextColor": "FFFFFF", // nullable
       "transportMode": "bus", // null | "bus" | "rail" | "water"
       "validFrom": "2026-02-17T16:30:00+01:00",
       "validTo": "2026-02-17T16:30:00+01:00"
@@ -189,7 +188,7 @@ It is now required to use a API key to use MCS. Realtime and Plan API are two di
 
 | Endpoint | Optional Parameters | Description |
 | - | - | - |
-| `GET /v1/lines/{lineId}/directions` | `validFrom` (datetime), `validTo` (datetime) | Get line direction for a line |
+| `GET /v1/lines/{lineId}/directions` | `lineVersion`, `validFrom` (datetime), `validTo` (datetime) | Get line direction for a line |
 
 ```json
 [
@@ -227,7 +226,7 @@ It is now required to use a API key to use MCS. Realtime and Plan API are two di
 
 | Endpoint | Optional Parameters | Description |
 | - | - | - |
-| `GET /v1/lines/{id}/directions/{direction}/stop-points` | `validFrom` (datetime), `validTo` (datetime) | Get stop points for a line direction |
+| `GET /v1/lines/{id}/directions/{direction}/stop-points` | `lineVersion`, `validFrom` (datetime), `validTo` (datetime), `fromStopPointId`, `toStopPointId` | Get stop points for a line direction |
 
 > The DOT website should use `displayName` as the stop name.
 
@@ -307,29 +306,30 @@ It is now required to use a API key to use MCS. Realtime and Plan API are two di
 
 | Endpoint | Optional Parameters | Description |
 | - | - | - |
-| `GET /v1/lines/{id}/directions/{direction}/stop-points/{stopPointId}/calls` | `validFrom` (datetime), `validTo` (datetime), `toStopPointId` | Get calls for a stop point |
+| `GET /v1/lines/{id}/directions/{direction}/stop-points/{stopPointId}/calls` | `operatingFrom` (datetime), `operatingTo` (datetime), `continuesToStopPointId` | Get calls for a stop point |
 
 > See [this code snippet](https://github.com/movia/tms-public/wiki/Code-snippet:-Create-time-groups-in-Movia-Central-Plan-System) for how to create time groups with the new API.
-
-> Endpoint not created yet.
 
 ```json
 [
   {
     "lineId": 310,
+    "lineVersion": "260508155010_1_16681989",
     "direction": "inbound",
-    "serviceJourneyId": "DK:MOV:ServiceJourney:310r-135228-11851145",
-    "journeyPatternId": "DK:MOV:JourneyPattern:0310-25",
-    "arrivalTime": null, // might be null, unless it's the last stop. If null, departureTime is set
-    "departureTime": "05:44:00", // might be null, unless it's the first stop. If null, arrivalTimeis set
-    "dayTypeId": "DK:MOV:DayType:141482-SJ-0111110",
-    "daysOfWeek": [
-      "monday",
-      "tuesday",
-      "wednesday",
-      "thursday",
-      "friday"
-    ]
+    "serviceJourneyId": "DK:MOV:ServiceJourney:0310-146703-13050621",
+    "journeyPatternId": "DK:MOV:JourneyPattern:0310-27",
+    "arrivesAt": "06:06:00", // if null, departsAt is set
+    "departsAt": "06:06:00", // if null, arrivesAt is set
+    "operatingFrom": "2026-08-18",
+    "operatingTo": "2026-12-11",
+    "dayTypeId": "DK:MOV:DayType:146703-SJ-0111110-260512261212",
+    "daysOfWeek": [
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday"
+    ]
   }
 ]
 ```
