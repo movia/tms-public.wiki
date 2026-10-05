@@ -54,68 +54,128 @@ It is now required to use a API key to use MCS. Realtime and Plan API are two di
 
 | Endpoint | Optional Parameters | Description |
 | - | - | - |
-| `GET /v1/lines/{id}/situations` | `validFrom` (datetime), `validTo` (datetime) | Get situations for a line |
 | `GET /v1/situations` | `validFrom` (datetime), `validTo` (datetime), `size` (1-100), `page` (1>) | Get situations |
+| `GET /v1/lines/{id}/situations` | `validFrom` (datetime), `validTo` (datetime) | Get situations for a line |
 
 ```json
 {
   "data": [
     {
-      "infoLinks": [
+      "summary": [
         {
-          "uri": "https://moviatrafik.dk/",
-          "label": "Movia"
+          "lang": "da",
+          "text": "Stop Slagelse, Elmesvinget er lukket."
+        },
+        {
+          "lang": "en",
+          "text": "Stop Slagelse, Elmesvinget is closed."
         }
       ],
-      "situationNumber": "DK:MOV:SituationNumber:2116-stopPoint",
-      "startTime": "2025-05-02T14:09:00+02:00",
-      "endTime": "2026-05-02T14:09:00+02:00",
-      "creationDateTime": "2025-05-02T14:11:13+02:00",
-      "severity": "normal",
-      "priority": 5,
-      "alertCause": "unknown",
-      "source": "directReport",
+      "description": [
+        {
+          "lang": "da",
+          "text": "Dette skyldes vejarbejde og er gældende fra 2026-08-28 11:02 til 2026-12-15 17:59."
+        },
+        {
+          "lang": "en",
+          "text": "This is due to roadwork and will be effective from 2026-08-28 11:02 to 2026-12-15 17:59."
+        }
+      ],
+      "advice": [
+        {
+          "lang": "da",
+          "text": "Stop Slagelse, Elmesvinget er lukket."
+        },
+        {
+          "lang": "en",
+          "text": "Stop Slagelse, Elmesvinget is closed."
+        }
+      ],
+      "infoLinks": [],
+      "affectedStopPoints": [
+        55648
+      ],
+      "affectedLines": [
+        901
+      ],
+      "id": 1044,
+      "externalId": "DK:MOV:SituationNumber:1044-stopPoint",
+      "receivedDate": "2026-10-05T11:20:33.3362248+00:00",
+      "startTime": "2026-08-28T11:02:00+02:00",
+      "endTime": "2026-12-15T17:59:00+01:00",
+      "creationDateTime": "2026-08-31T15:14:56+02:00",
+      "severity": "severe",
+      "priority": 1,
       "reportType": "general",
       "scopeType": "stopPoint",
-      "planned": false
-    },
-    {
-      "situationNumber": "DK:MOV:SituationNumber:2597-stopPoint",
-      "startTime": "2026-05-01T00:00:00+02:00",
-      "endTime": "2026-05-22T03:59:00+02:00",
-      "creationDateTime": "2026-04-24T09:55:55+02:00",
-      "severity": "noImpact",
-      "priority": 5,
-      "alertCause": "unknown",
-      "progress": "closed",
-      "source": "directReport",
-      "reportType": "incident",
-      "scopeType": "stopPoint",
-      "planned": false,
-      "controlActionRef": "DK:MOV:ControlActionRef:1863"
-    },
-    {
-      "situationNumber": "DK:MOV:SituationNumber:2598-stopPoint",
-      "startTime": "2026-05-01T00:00:00+02:00",
-      "endTime": "2026-05-20T00:59:00+02:00",
-      "creationDateTime": "2026-04-24T14:56:29+02:00",
-      "severity": "noImpact",
-      "priority": 5,
-      "alertCause": "unknown",
-      "source": "directReport",
-      "reportType": "incident",
-      "scopeType": "stopPoint",
-      "planned": false
+      "controlActionRef": "DK:MOV:ControlActionRef:26"
     }
-  ],
-  "metadata": {
-    "page": 1,
-    "size": 20,
-    "totalCount": 3,
-    "totalPages": 1
-  }
+  ]
 }
 ```
+
+### Deviations (Current) - Message priority
+
+Importance governs how important a message is, while Influence governs the estimated amount of passenger it will affect.
+Both range from 1-9, 1 being Low and 9 being High.
+These can both be grouped into more discreet segments.
+
+Importance Segments:
+
+    (1)-**2** Low Importance
+    (3)-**5** Middle Importance
+    (6)-**8** High Importance
+    **9** Emergency Situation
+
+Influence Segments:
+
+    (1)-**3** Low Influence
+    (4)-**5** Middle Influence
+    (6)-**7**-(9) High Influence
+
+*Importance and Influences segments, are usually denoted a specific number in ***bold***, but expect the possibility of the full range to be utilized.*
+
+### Situations (New) - Message priority
+
+Property maps from old implementation to new
+
+    Importance => Priority
+    Influence => Severity
+
+Priority governs how important a message is, while Severity governs the severity of the situations (and potentially can be interpreted as the previous Influence, ergo the estimated amount of passenger it will affect).  
+
+Priority ranges from 1-10, 1 being High 1 and 10 being Low.
+
+Priority can be grouped into more discreet segments.
+
+Priority Segments:
+
+- **1**-(4) High Priority = (6)-**8**-(9) High Importance
+- **5**-(9) Normal Priority = (3)-**5**  Middle Importance
+- **10** Low Priority = (1)-**2** Low Importance
+
+> In practice Priority will only be these 3 bolded values (1,5,10)  
+> The `Emergency Situation` case does not seem to exists anymore (It might in the future be derived from High Priority and Very Severe or perhaps splitting up the Priority into more segments)
+
+Severity is an enum
+
+    public enum SituationSeverity
+    {
+        Unknown,
+        VerySlight,
+        Slight,
+        Normal,
+        Severe,
+        VerySevere,
+        NoImpact,
+        Undefined,
+    }
+
+Severity map:
+
+- NoImpact,VerySlight,Slight => (1)-**3** Low Influence
+- Normal => (4)-**5** Middle Influence
+- Severe,VerySevere => (6)-**7**-(9) High Influence
 
 ### Lines
 
