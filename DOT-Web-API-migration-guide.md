@@ -4,7 +4,7 @@ This document describes the changes needed to migrate from the existing DOT Web 
 
 - [Authentication](#authentication)
 - [Endpoints](#endpoints)
-  - [Situations (Deviations)](#situations-(deviations))
+  - [Situations (Deviations)](#situations)
   - [Lines](#lines)
   - [Line Directions](#line-directions)
   - [Stop Points](#stop-points)
@@ -15,8 +15,9 @@ This document describes the changes needed to migrate from the existing DOT Web 
 It is now required to use a API key to use MCS. Realtime and Plan API are two different API's, so you'll need two API keys. The API key needs to be requested from Movia and is set in the header `X-Api-Key`.
 ## Endpoints
 
-### Situations (Deviations)
-
+### Situations
+> Previously Deviations
+ 
 #### Current (DOT Web API)
 
 | Endpoint | Optional Parameters | Description |
